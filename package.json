@@ -1,7 +1,7 @@
 {
   "name": "ts-lambda-api-local",
   "description": "Test ts-lambda-api API's locally using express.",
-  "version": "2.5.6",
+  "version": "2.5.7",
   "repository": {
     "type": "git",
     "url": "https://github.com/djfdyuruiry/ts-lambda-api-local.git"
@@ -39,14 +39,14 @@
     ]
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1045.0",
-    "@aws-sdk/s3-request-presigner": "^3.1045.0",
+    "@aws-sdk/client-s3": "^3.1063.0",
+    "@aws-sdk/s3-request-presigner": "^3.1063.0",
     "command-line-args": "^6.0.2",
     "cors": "^2.8.6",
     "express": "^5.1.0",
-    "semver": "^7.8.0",
+    "semver": "^7.8.2",
     "swagger-ui-express": "^5.0.1",
-    "ts-lambda-api": "^2.5.6"
+    "ts-lambda-api": "^2.5.7"
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.0",
@@ -59,12 +59,12 @@
     "@types/node": "^24.1.0",
     "@types/swagger-ui-express": "^4.1.8",
     "@types/temp": "^0.9.4",
-    "@typescript-eslint/eslint-plugin": "^8.59.2",
-    "@typescript-eslint/parser": "^8.59.2",
+    "@typescript-eslint/eslint-plugin": "^8.60.1",
+    "@typescript-eslint/parser": "^8.60.1",
     "alsatian": "^3.2.1",
-    "eslint": "^10.3.0",
+    "eslint": "^10.4.1",
     "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-jsdoc": "^62.9.0",
+    "eslint-plugin-jsdoc": "^63.0.2",
     "eslint-plugin-prefer-arrow": "^1.2.3",
     "fs-extra": "^11.3.5",
     "globals": "^17.6.0",
@@ -74,7 +74,7 @@
     "nyc": "^18.0.0",
     "tap-spec": "^5.0.0",
     "temp": "^0.9.4",
-    "typed-rest-client": "^2.3.1",
+    "typed-rest-client": "^3.0.0",
     "typedoc": "^0.28.17",
     "typescript": "~5.9.3"
   },
@@ -82,8 +82,11 @@
     "fast-xml-builder": "^1.1.7",
     "lodash": "^4.18.0",
     "path-to-regexp": "^8.4.0",
+    "qs": "^v6.15.2",
     "semver": "^7.5.2",
-    "trim": "^1.0.1"
+    "tmp": "^0.2.6",
+    "trim": "^1.0.1",
+    "uuid": "^14.0.0"
   },
   "packageManager": "yarn@1.22.22"
 }
