@@ -23,7 +23,7 @@ Read the full `typedoc` documentation: https://djfdyuruiry.github.io/ts-lambda-a
 npm install -D ts-lambda-api-local
 
 # change this if using a different node runtime
-npm install -D @types/node@^24.1.0
+npm install -D @types/node@^26.0.0
 ```
 
 - Create a new typescript file, add the following:
