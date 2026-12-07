@@ -1,5 +1,5 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>ApiConsoleApp | ts-lambda-api-local - v2.6.0</title><meta name="description" content="Documentation for ts-lambda-api-local"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
-<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">ts-lambda-api-local - v2.6.0</a>
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>ApiConsoleApp | ts-lambda-api-local - v3.0.0</title><meta name="description" content="Documentation for ts-lambda-api-local"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">ts-lambda-api-local - v3.0.0</a>
 <div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
 <ul role="listbox" id="tsd-search-results"></ul>
 <div id="tsd-search-status" aria-live="polite" aria-atomic="true">
@@ -11,12 +11,16 @@
 <li><a href="" aria-current="page">ApiConsoleApp</a></li></ul>
 <h1>Class ApiConsoleApp</h1></div>
 <section class="tsd-panel tsd-comment">
-<div class="tsd-comment tsd-typography"><p>Simple console application that hosts an express HTTP
-server.</p>
-<p>A request is mapped from the HTTP request to the ApiServer
-event format, a ApiServer instance then processes the request.
-The ApiServer response is mapped to a standard HTTP response and
-returned to the express client.</p>
+<div class="tsd-comment tsd-typography"><p>Console application which hosts a ts-lambda-api REST API for local testing.</p>
+<p>By default, the API runs inside the official AWS Lambda Node.js runtime
+container, and the container's handler is invoked with the request event
+through the runtime interface emulator (RIE) bundled with the image. This
+is a good representation of the API as it will run on AWS Lambda.</p>
+<p>Passing <code>--in-process</code> instead runs the API directly in this process using
+Express, which is faster to start but does not exercise the Lambda handler.</p>
+<p>In both modes, a request is mapped from the HTTP request to the Lambda
+event format, processed, and the response is mapped to a standard HTTP
+response and returned to the client.</p>
 </div></section>
 <section class="tsd-panel tsd-hierarchy" data-refl="1">
 <h4>Hierarchy</h4>
@@ -25,7 +29,7 @@ returned to the express client.</p>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><span class="tsd-hierarchy-target">ApiConsoleApp</span></li></ul></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/blob/master/src/ApiConsoleApp.ts#L21">src/ApiConsoleApp.ts:21</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/blob/master/src/ApiConsoleApp.ts#L30">src/ApiConsoleApp.ts:30</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -71,6 +75,10 @@ returned to the express client.</p>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Builds an new console app.</p>
 <p>If <code>appConfig</code> is not passed or the <code>serverLogger</code> property is missing, timestamps will be enabled for logger output.</p>
+<p>When running against the Lambda runtime container (the default), all API
+configuration must live in the Lambda handler passed with <code>--handler</code>,
+exactly as it is configured for deployment. The <code>appConfig</code> passed here
+is only used for host-side concerns such as the Swagger UI and logging.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -91,7 +99,7 @@ You must ensure <code>autoInjectionEnabled</code> reflects your IOC config if yo
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">ApiConsoleApp</a></h4><aside class="tsd-sources">
 <p>Overrides ApiApp.constructor</p>
 <ul>
-<li>Defined in <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/blob/master/src/ApiConsoleApp.ts#L44">src/ApiConsoleApp.ts:44</a></li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/blob/master/src/ApiConsoleApp.ts#L68">src/ApiConsoleApp.ts:68</a></li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -129,7 +137,7 @@ You must ensure <code>autoInjectionEnabled</code> reflects your IOC config if yo
 <h3 class="tsd-anchor-link" id="expressapp"><code class="tsd-tag">Protected</code> <code class="tsd-tag">Readonly</code><span>express<wbr/>App</span><a href="#expressapp" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">expressApp</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Application</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/blob/master/src/ApiConsoleApp.ts#L30">src/ApiConsoleApp.ts:30</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/blob/master/src/ApiConsoleApp.ts#L45">src/ApiConsoleApp.ts:45</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-protected tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="initialised"><code class="tsd-tag">Protected</code><span>initialised</span><a href="#initialised" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">initialised</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div><aside class="tsd-sources">
@@ -232,14 +240,16 @@ You must ensure <code>autoInjectionEnabled</code> reflects your IOC config if yo
 <aside class="tsd-sources">
 <p>Overrides ApiApp.run</p>
 <ul>
-<li>Defined in <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/blob/master/src/ApiConsoleApp.ts#L69">src/ApiConsoleApp.ts:69</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/blob/master/src/ApiConsoleApp.ts#L93">src/ApiConsoleApp.ts:93</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="runserver"><span>run<wbr/>Server</span><a href="#runserver" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
 <li class="">
 <div class="tsd-signature tsd-anchor-link" id="runserver-1"><span class="tsd-kind-call-signature">runServer</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">args</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span><a href="#runserver-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
-<div class="tsd-comment tsd-typography"><p>Starts the express server.</p>
+<div class="tsd-comment tsd-typography"><p>Starts the console app server.</p>
+<p>By default this starts the API inside the official AWS Lambda runtime
+container, see the project README for all options.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -249,7 +259,7 @@ You must ensure <code>autoInjectionEnabled</code> reflects your IOC config if yo
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/blob/master/src/ApiConsoleApp.ts#L78">src/ApiConsoleApp.ts:78</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/blob/master/src/ApiConsoleApp.ts#L109">src/ApiConsoleApp.ts:109</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="stopserver"><span>stop<wbr/>Server</span><a href="#stopserver" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -258,7 +268,7 @@ You must ensure <code>autoInjectionEnabled</code> reflects your IOC config if yo
 <div class="tsd-description">
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/blob/master/src/ApiConsoleApp.ts#L162">src/ApiConsoleApp.ts:162</a></li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/blob/master/src/ApiConsoleApp.ts#L220">src/ApiConsoleApp.ts:220</a></li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -283,7 +293,7 @@ You must ensure <code>autoInjectionEnabled</code> reflects your IOC config if yo
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
 <div><a href="#configureapi" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>configure<wbr/>Api</span></a><a href="#configureapp" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>configure<wbr/>App</span></a><a href="#initialisecontrollers" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>initialise<wbr/>Controllers</span></a><a href="#run"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>run</span></a><a href="#runserver"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>run<wbr/>Server</span></a><a href="#stopserver"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>stop<wbr/>Server</span></a></div></details></div></details></div>
 <div class="site-menu">
-<nav class="tsd-navigation"><a href="../modules.html">ts-lambda-api-local - v2.6.0</a>
+<nav class="tsd-navigation"><a href="../modules.html">ts-lambda-api-local - v3.0.0</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
 <li>Loading...</li></ul></nav></div></div></div><footer>
 <p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>

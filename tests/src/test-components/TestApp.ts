@@ -14,4 +14,14 @@ let app = new ApiConsoleApp(
     appConfig
 )
 
-app.runServer([])
+// Run against the official AWS Lambda runtime container using the test
+// Lambda handler fixture. The handler path is resolved relative to the
+// project directory (the current working directory), see the project
+// README for all available options. Pass --in-process to run the API
+// directly in this process instead.
+app.runServer([
+    "--handler", "tests/js/test-components/TestLambda.handler"
+]).catch(ex => {
+    console.error(ex)
+    process.exit(1)
+})

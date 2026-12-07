@@ -1,7 +1,7 @@
 {
   "name": "ts-lambda-api-local",
-  "description": "Test ts-lambda-api API's locally using express.",
-  "version": "2.6.0",
+  "description": "Test ts-lambda-api API's locally using the official AWS Lambda runtime containers.",
+  "version": "3.0.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/djfdyuruiry/ts-lambda-api-local.git"

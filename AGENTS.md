@@ -5,14 +5,21 @@ Guidance for AI coding agents working in this repository (ts-lambda-api-local).
 ## What this project is
 
 ts-lambda-api-local is a companion extension module for the `ts-lambda-api`
-package: it hosts a ts-lambda-api REST API locally under Express
-(`ApiConsoleApp`), mapping HTTP requests to the API event format and back, with
-CORS, base64 body handling (ALB simulation) and Swagger UI support
-(`swagger-ui-express`). It is a local development/testing tool — it is never
-deployed to AWS Lambda itself. Published to npm; consumers import the compiled
-output (`main: dist/ts-lambda-api-local.js`; the shipped package contains
-`dist/**` plus README and LICENSE). Version numbers have historically tracked
-the parent package's releases.
+package: it hosts a ts-lambda-api REST API locally for testing. By default the
+API runs inside the official AWS Lambda Node.js runtime container
+(`public.ecr.aws/lambda/nodejs`), with the consumer's project directory mounted
+at `/var/task` and the Lambda handler invoked through the runtime interface
+emulator (RIE) bundled with the image. Express is still used on the host side,
+mapping HTTP requests to the API event format and back, with CORS, base64 body
+handling (ALB simulation) and Swagger UI support (`swagger-ui-express`).
+An in-process mode (no Docker, faster startup) is available via the
+`--in-process` flag but does not exercise the Lambda handler. It is a local
+development/testing tool — it is never deployed to AWS Lambda itself.
+Published to npm; consumers import the compiled output
+(`main: dist/ts-lambda-api-local.js`; the shipped package contains
+`dist/**` plus README and LICENSE). As of 3.0.0 version numbers no longer
+track the parent package's releases; the major version reflects this
+module's own breaking changes.
 
 ## Primary references
 
@@ -23,15 +30,21 @@ the parent package's releases.
   (part of `yarn build`; `scripts/generateDocs.sh` also rewrites source links
   to point at GitHub) and committed with release commits by convention.
   Never hand-edit.
-- **`src/ApiConsoleApp.ts`** — the whole implementation: Express server,
+- **`src/ApiConsoleApp.ts`** — the console app: dual execution mode (Lambda
+  runtime container by default, in-process via `--in-process`), Express server,
   request/response mapping, CORS, body parsing, Swagger UI setup.
+- **`src/LambdaRuntimeContainer.ts`** — Docker lifecycle for the Lambda runtime
+  container: preflight checks, `docker run`/`rm`, port discovery, RIE readiness
+  polling, and invocation forwarding.
 - **`src/ts-lambda-api-local.ts`** — package entry point (re-exports
-  `ApiConsoleApp`).
+  `ApiConsoleApp` and the container class).
 - **`tests/`** — alsatian acceptance tests (TypeScript, compiled to
-  `tests/js/`). They boot the real Express app on `localhost:8080` and drive
-  it over HTTP with `typed-rest-client` — this is the runtime verification
-  for the package (there is no Lambda smoke test; the package never runs on
-  Lambda).
+  `tests/js/`). `ConsoleAcceptanceTests` run the app in-process;
+  `ContainerAcceptanceTests` run it inside the real AWS Lambda runtime
+  container via the `tests/js/test-components/TestLambda.handler` fixture.
+  They boot the real Express app on `localhost:8080` and drive it over HTTP
+  with `typed-rest-client` — this is the runtime verification for the package
+  (there is no Lambda smoke test; the package never runs on Lambda itself).
 - **`scripts/runTests.sh`** — TAP test runner (nyc + alsatian).
 - **`.github/workflows/build.yml`** — CI: lint + tsc + tests + audit gate on
   pull requests and pushes to master.
@@ -39,7 +52,8 @@ the parent package's releases.
 ## Build & test
 
 Requirements: a Unix shell (build scripts are Bash — Windows via Git Bash/WSL),
-the Node version in `.nvmrc`, and yarn 1 via corepack.
+the Node version in `.nvmrc`, yarn 1 via corepack, and Docker (required by the
+container acceptance tests, which run the real AWS Lambda runtime container).
 
 - Yarn is pinned via the `packageManager` field (yarn 1 classic). If `yarn` is
   not on PATH, run through corepack:
@@ -60,9 +74,10 @@ the Node version in `.nvmrc`, and yarn 1 via corepack.
 - Audit gate: `corepack yarn improved-audit`
   (`improved-yarn-audit --fail-on-missing-exclusions`). Exclusions live in
   `.iyarc`, one GHSA ID per line, each with a justification.
-- Manual app run: `corepack yarn test-app` starts the express app with the test
+- Manual app run: `corepack yarn test-app` starts the test app with the test
   controllers on port 8080 (handy for poking at behaviour outside the test
-  suite).
+  suite). By default it runs the API inside the Lambda runtime container using
+  the `TestLambda.handler` fixture.
 - Everything at once: `corepack yarn test`
   (build-all + audit gate + acceptance tests).
 
@@ -75,9 +90,13 @@ the Node version in `.nvmrc`, and yarn 1 via corepack.
   constraints that govern the parent `ts-lambda-api` repo (Lambda Node.js
   runtimes launch with `--no-experimental-require-module`, so its production
   dependencies must stay CJS-require()-compatible) do not apply to this
-  package's own dependencies. When bumping the baseline, follow the parent
-  repo's releases: this repo's version numbers track them, and the
-  `ts-lambda-api` dependency should move to the matching parent release.
+  package's own dependencies.
+- The default Lambda runtime container Node version is `26`, matching the
+  baseline; bump it in `ApiConsoleApp.DEFAULT_NODE_VERSION` when the baseline
+  moves. As of 3.0.0 this repo's version numbers no longer track the parent
+  package's releases — they reflect this module's own breaking changes,
+  although the `ts-lambda-api` dependency should still move to the matching
+  parent release when upgrading.
 - **TypeScript config:** `target`/`lib` ES2024, `module: node20`,
   `moduleResolution: nodenext`, `experimentalDecorators` +
   `emitDecoratorMetadata` enabled. Revisit these when bumping TypeScript majors.
