@@ -15,9 +15,9 @@
                 "src/types/*"
             ]
         },
-        "target": "ES2023",
+        "target": "ES2024",
         "lib": [
-            "ES2023"
+            "ES2024"
         ]
     },
     "include": [
