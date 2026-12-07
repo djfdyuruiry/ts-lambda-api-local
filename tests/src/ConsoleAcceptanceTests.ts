@@ -245,6 +245,8 @@ export class ConsoleAcceptanceTests {
             configBlock(this.app)
         }
 
-        await this.app.runServer(this.appArgs)
+        // run the API directly in this process, the container backed
+        // execution mode is covered by ContainerAcceptanceTests
+        await this.app.runServer([ "--in-process", ...this.appArgs ])
     }
 }

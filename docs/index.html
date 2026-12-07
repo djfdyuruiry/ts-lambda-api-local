@@ -1,5 +1,5 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>ts-lambda-api-local - v2.6.0</title><meta name="description" content="Documentation for ts-lambda-api-local"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
-<div class="tsd-toolbar-contents container"><a href="index.html" class="title">ts-lambda-api-local - v2.6.0</a>
+<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>ts-lambda-api-local - v3.0.0</title><meta name="description" content="Documentation for ts-lambda-api-local"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="index.html" class="title">ts-lambda-api-local - v3.0.0</a>
 <div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
 <ul role="listbox" id="tsd-search-results"></ul>
 <div id="tsd-search-status" aria-live="polite" aria-atomic="true">
@@ -7,13 +7,21 @@
 <div class="container container-main">
 <div class="col-content">
 <div class="tsd-page-title">
-<h1>ts-lambda-api-local - v2.6.0</h1></div>
+<h1>ts-lambda-api-local - v3.0.0</h1></div>
 <div class="tsd-panel tsd-typography"><h1 id="ts-lambda-api-local" class="tsd-anchor-link">ts-lambda-api-local<a href="#ts-lambda-api-local" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1>
-<p>Extension module for the <code>ts-lambda-api</code> package which enables running lambda REST API's locally using express.</p>
+<p>Extension module for the <code>ts-lambda-api</code> package which enables running lambda REST API's locally, using the official AWS Lambda runtime containers.</p>
+<p>By default, your API is started inside the official AWS Lambda Node.js runtime container (<code>public.ecr.aws/lambda/nodejs</code>), and requests are passed to your Lambda function handler through the runtime interface emulator (RIE) bundled with the image. This is a good representation of how the API will behave once deployed to AWS Lambda.</p>
 <p>This module also provides Swagger UI support, powered by the <code>swagger-ui-express</code> npm package.</p>
 <p><a href="https://www.npmjs.com/package/ts-lambda-api-local">NPM Package</a>
 <a href="https://github.com/djfdyuruiry/ts-lambda-api-local/">GitHub Repo</a></p>
 <p>Read the full <code>typedoc</code> documentation: <a href="https://djfdyuruiry.github.io/ts-lambda-api-local/">https://djfdyuruiry.github.io/ts-lambda-api-local/</a></p>
+<hr>
+<h2 id="requirements" class="tsd-anchor-link">Requirements<a href="#requirements" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<hr>
+<ul>
+<li><a href="https://www.docker.com/">Docker</a> installed and running, used to run the AWS Lambda runtime container.</li>
+<li>Your <code>ts-lambda-api</code> project built, with its dependencies installed (<code>npm install</code>).</li>
+</ul>
 <hr>
 <h2 id="getting-started" class="tsd-anchor-link">Getting Started<a href="#getting-started" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <hr>
@@ -25,18 +33,26 @@
 </code><button type="button">Copy</button></pre>
 
 <ul>
-<li>Create a new typescript file, add the following:</li>
+<li>Create a Lambda function handler file, the same one you would deploy to AWS. If you already have one, you can skip this step:</li>
 </ul>
-<pre><code class="typescript"><span class="hl-5">import</span><span class="hl-1"> </span><span class="hl-3">*</span><span class="hl-1"> </span><span class="hl-5">as</span><span class="hl-1"> </span><span class="hl-6">path</span><span class="hl-1"> </span><span class="hl-5">from</span><span class="hl-1"> </span><span class="hl-2">&#39;path&#39;</span><br/><span class="hl-5">import</span><span class="hl-1"> { </span><span class="hl-6">AppConfig</span><span class="hl-1"> } </span><span class="hl-5">from</span><span class="hl-1"> </span><span class="hl-2">&#39;ts-lambda-api&#39;</span><br/><br/><span class="hl-5">import</span><span class="hl-1"> { </span><span class="hl-6">ApiConsoleApp</span><span class="hl-1"> } </span><span class="hl-5">from</span><span class="hl-1"> </span><span class="hl-2">&#39;ts-lambda-api-local&#39;</span><br/><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-7">appConfig</span><span class="hl-1"> = </span><span class="hl-3">new</span><span class="hl-1"> </span><span class="hl-0">AppConfig</span><span class="hl-1">()</span><br/><br/><span class="hl-6">appConfig</span><span class="hl-1">.</span><span class="hl-6">base</span><span class="hl-1"> = </span><span class="hl-2">&#39;/api/v1&#39;</span><br/><span class="hl-6">appConfig</span><span class="hl-1">.</span><span class="hl-6">version</span><span class="hl-1"> = </span><span class="hl-2">&#39;v1&#39;</span><br/><br/><span class="hl-4">// if you use a different directory, point to it here instead of &#39;controllers&#39;</span><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-7">controllersPath</span><span class="hl-1"> = [</span><span class="hl-6">path</span><span class="hl-1">.</span><span class="hl-0">join</span><span class="hl-1">(</span><span class="hl-6">__dirname</span><span class="hl-1">, </span><span class="hl-2">&#39;controllers&#39;</span><span class="hl-1">)]</span><br/><span class="hl-3">let</span><span class="hl-1"> </span><span class="hl-6">app</span><span class="hl-1"> = </span><span class="hl-3">new</span><span class="hl-1"> </span><span class="hl-0">ApiConsoleApp</span><span class="hl-1">(</span><span class="hl-6">controllersPath</span><span class="hl-1">, </span><span class="hl-6">appConfig</span><span class="hl-1">)</span><br/><br/><span class="hl-6">app</span><span class="hl-1">.</span><span class="hl-0">runServer</span><span class="hl-1">(</span><span class="hl-6">process</span><span class="hl-1">.</span><span class="hl-6">argv</span><span class="hl-1">)</span>
+<pre><code class="typescript"><span class="hl-5">import</span><span class="hl-1"> </span><span class="hl-3">*</span><span class="hl-1"> </span><span class="hl-5">as</span><span class="hl-1"> </span><span class="hl-6">path</span><span class="hl-1"> </span><span class="hl-5">from</span><span class="hl-1"> </span><span class="hl-2">&#39;path&#39;</span><br/><span class="hl-5">import</span><span class="hl-1"> { </span><span class="hl-6">AppConfig</span><span class="hl-1">, </span><span class="hl-6">ApiLambdaApp</span><span class="hl-1"> } </span><span class="hl-5">from</span><span class="hl-1"> </span><span class="hl-2">&#39;ts-lambda-api&#39;</span><br/><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-7">appConfig</span><span class="hl-1"> = </span><span class="hl-3">new</span><span class="hl-1"> </span><span class="hl-0">AppConfig</span><span class="hl-1">()</span><br/><br/><span class="hl-6">appConfig</span><span class="hl-1">.</span><span class="hl-6">base</span><span class="hl-1"> = </span><span class="hl-2">&#39;/api/v1&#39;</span><br/><span class="hl-6">appConfig</span><span class="hl-1">.</span><span class="hl-6">version</span><span class="hl-1"> = </span><span class="hl-2">&#39;v1&#39;</span><br/><br/><span class="hl-4">// if you use a different directory, point to it here instead of &#39;controllers&#39;</span><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-7">controllersPath</span><span class="hl-1"> = [</span><span class="hl-6">path</span><span class="hl-1">.</span><span class="hl-0">join</span><span class="hl-1">(</span><span class="hl-6">__dirname</span><span class="hl-1">, </span><span class="hl-2">&#39;controllers&#39;</span><span class="hl-1">)]</span><br/><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-7">app</span><span class="hl-1"> = </span><span class="hl-3">new</span><span class="hl-1"> </span><span class="hl-0">ApiLambdaApp</span><span class="hl-1">(</span><span class="hl-6">controllersPath</span><span class="hl-1">, </span><span class="hl-6">appConfig</span><span class="hl-1">)</span><br/><br/><span class="hl-5">export</span><span class="hl-1"> </span><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-7">handler</span><span class="hl-1"> = </span><span class="hl-6">app</span><span class="hl-1">.</span><span class="hl-0">createHandler</span><span class="hl-1">()</span>
 </code><button type="button">Copy</button></pre>
 
 <ul>
-<li>
-<p>Compile your application and run the new JS file using Node.js</p>
-</li>
-<li>
-<p>You can now call your API locally:</p>
-</li>
+<li>Create a new typescript file which starts the local console app:</li>
+</ul>
+<pre><code class="typescript"><span class="hl-5">import</span><span class="hl-1"> </span><span class="hl-3">*</span><span class="hl-1"> </span><span class="hl-5">as</span><span class="hl-1"> </span><span class="hl-6">path</span><span class="hl-1"> </span><span class="hl-5">from</span><span class="hl-1"> </span><span class="hl-2">&#39;path&#39;</span><br/><span class="hl-5">import</span><span class="hl-1"> { </span><span class="hl-6">AppConfig</span><span class="hl-1"> } </span><span class="hl-5">from</span><span class="hl-1"> </span><span class="hl-2">&#39;ts-lambda-api&#39;</span><br/><br/><span class="hl-5">import</span><span class="hl-1"> { </span><span class="hl-6">ApiConsoleApp</span><span class="hl-1"> } </span><span class="hl-5">from</span><span class="hl-1"> </span><span class="hl-2">&#39;ts-lambda-api-local&#39;</span><br/><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-7">appConfig</span><span class="hl-1"> = </span><span class="hl-3">new</span><span class="hl-1"> </span><span class="hl-0">AppConfig</span><span class="hl-1">()</span><br/><br/><span class="hl-4">// the host side app config is only used for the Swagger UI and logging,</span><br/><span class="hl-4">// the API itself is configured by your Lambda function handler</span><br/><span class="hl-6">appConfig</span><span class="hl-1">.</span><span class="hl-6">base</span><span class="hl-1"> = </span><span class="hl-2">&#39;/api/v1&#39;</span><br/><br/><span class="hl-4">// if you use a different directory, point to it here instead of &#39;controllers&#39;</span><br/><span class="hl-3">const</span><span class="hl-1"> </span><span class="hl-7">controllersPath</span><span class="hl-1"> = [</span><span class="hl-6">path</span><span class="hl-1">.</span><span class="hl-0">join</span><span class="hl-1">(</span><span class="hl-6">__dirname</span><span class="hl-1">, </span><span class="hl-2">&#39;controllers&#39;</span><span class="hl-1">)]</span><br/><span class="hl-3">let</span><span class="hl-1"> </span><span class="hl-6">app</span><span class="hl-1"> = </span><span class="hl-3">new</span><span class="hl-1"> </span><span class="hl-0">ApiConsoleApp</span><span class="hl-1">(</span><span class="hl-6">controllersPath</span><span class="hl-1">, </span><span class="hl-6">appConfig</span><span class="hl-1">)</span><br/><br/><span class="hl-6">app</span><span class="hl-1">.</span><span class="hl-0">runServer</span><span class="hl-1">(</span><span class="hl-6">process</span><span class="hl-1">.</span><span class="hl-6">argv</span><span class="hl-1">)</span>
+</code><button type="button">Copy</button></pre>
+
+<ul>
+<li>Compile your application and run the new JS file using Node.js, passing your Lambda function handler:</li>
+</ul>
+<pre><code class="shell"><span class="hl-0">node</span><span class="hl-1"> </span><span class="hl-2">console.js</span><span class="hl-1"> </span><span class="hl-3">--handler</span><span class="hl-1"> </span><span class="hl-2">dist/lambda.handler</span>
+</code><button type="button">Copy</button></pre>
+
+<p>The handler is specified using the standard AWS Lambda syntax of <code>&lt;module path&gt;.&lt;function name&gt;</code>, resolved relative to your project directory, which is mounted into the runtime container at <code>/var/task</code>.</p>
+<ul>
+<li>You can now call your API locally:</li>
 </ul>
 <pre><code><span class="hl-6">wget</span><span class="hl-1"> -</span><span class="hl-6">qO</span><span class="hl-1"> - </span><span class="hl-8">http</span><span class="hl-1">:</span><span class="hl-4">//localhost:8080/api/v1/hello-world/</span>
 </code><button>Copy</button></pre>
@@ -49,11 +65,34 @@
 <li><code>-p</code> or <code>--port</code>: Port to listen on, defaults to <code>8080</code></li>
 <li><code>-h</code> or <code>--host</code>: Host to accept requests on, defaults to <code>*</code> (any hostname/ip)</li>
 <li><code>-c</code> or <code>--cors-origin</code>: CORS origins to allow, defaults to <code>*</code> (any origin)</li>
+<li><code>-H</code> or <code>--handler</code>: Your Lambda function handler, e.g. <code>dist/lambda.handler</code>. Required unless running with <code>--in-process</code></li>
+<li><code>-n</code> or <code>--node-version</code>: Node.js major version of the AWS Lambda runtime container to use, defaults to <code>26</code></li>
+<li><code>-d</code> or <code>--project-dir</code>: Project directory mounted into the runtime container, defaults to the current working directory</li>
+<li><code>-i</code> or <code>--image</code>: Full reference of the Docker image to run, overrides <code>--node-version</code>, e.g. <code>public.ecr.aws/lambda/nodejs:24</code></li>
+<li><code>--in-process</code>: Run the API directly in this process using Express instead of inside the Lambda runtime container. Faster to start, but does not exercise your Lambda function handler, so is not a representative test of your deployed API</li>
 </ul>
+<hr>
+<h1 id="aws-lambda-runtime-container" class="tsd-anchor-link">AWS Lambda Runtime Container<a href="#aws-lambda-runtime-container" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<hr>
+<p>When running against the runtime container (the default), the following happens:</p>
+<ol>
+<li>Your project directory is mounted into the official AWS Lambda Node.js runtime container at <code>/var/task</code>, exactly as a function deployment package would be.</li>
+<li>The runtime interface emulator (RIE) bundled with the image is started with your Lambda function handler.</li>
+<li>Incoming HTTP requests are mapped to the AWS Lambda event format and posted to the emulator, which invokes your handler and returns the response.</li>
+</ol>
+<p>All of your API configuration, such as auth filters and error interceptors, must live in your Lambda function handler, exactly as it is configured for deployment. The <code>appConfig</code> passed to <code>ApiConsoleApp</code> is only used for host side concerns such as the Swagger UI and logging.</p>
+<p>Notes:</p>
+<ul>
+<li>The first run may take a few minutes while the runtime image is pulled from <code>public.ecr.aws</code>.</li>
+<li>The container caches your loaded code, so restart the console app after making changes to your project.</li>
+<li>If you use native Node.js modules, they must be built for the container's platform and architecture, the same requirement as deploying to AWS Lambda.</li>
+<li>Containers are removed automatically when the console app stops, including on <code>Ctrl+C</code>.</li>
+</ul>
+<p>To run the API directly in this process instead, without Docker, pass <code>--in-process</code>. This mode is faster to start but does not exercise your Lambda function handler.</p>
 <hr>
 <h1 id="configuration" class="tsd-anchor-link">Configuration<a href="#configuration" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1>
 <hr>
-<p>Both the <code>configureApp</code> and <code>configureApi</code> methods documented in <code>ts-lambda-api</code> are available in the <code>ApiConsoleApp</code> class.</p>
+<p>Both the <code>configureApp</code> and <code>configureApi</code> methods documented in <code>ts-lambda-api</code> are available in the <code>ApiConsoleApp</code> class, however note that when running against the Lambda runtime container these are not used to process requests, configure your Lambda function handler instead.</p>
 <hr>
 <h1 id="swagger-ui" class="tsd-anchor-link">Swagger UI<a href="#swagger-ui" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1>
 <hr>
@@ -62,6 +101,7 @@
 </code><button type="button">Copy</button></pre>
 
 <p>Then, the Swagger UI interface will be available @ <a href="http://localhost:8080/api/v1/swagger">http://localhost:8080/api/v1/swagger</a></p>
+<p>Note that your Lambda function handler must also enable open-api in its own app config, the OpenAPI specification is served by the API running inside the runtime container.</p>
 <hr>
 <h1 id="packaging-for-release" class="tsd-anchor-link">Packaging for Release<a href="#packaging-for-release" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1>
 <hr>
@@ -83,9 +123,10 @@
 <h3>On This Page</h3></summary>
 <div class="tsd-accordion-details"><a href="#ts-lambda-api-local"><span>ts-<wbr/>lambda-<wbr/>api-<wbr/>local</span></a>
 <ul>
-<li><a href="#getting-started"><span>Getting <wbr/>Started</span></a></li></ul><a href="#command-line-arguments"><span>Command <wbr/>Line <wbr/>Arguments</span></a><a href="#configuration"><span>Configuration</span></a><a href="#swagger-ui"><span>Swagger <wbr/>UI</span></a><a href="#packaging-for-release"><span>Packaging for <wbr/>Release</span></a></div></details></div>
+<li><a href="#requirements"><span>Requirements</span></a></li>
+<li><a href="#getting-started"><span>Getting <wbr/>Started</span></a></li></ul><a href="#command-line-arguments"><span>Command <wbr/>Line <wbr/>Arguments</span></a><a href="#aws-lambda-runtime-container"><span>AWS <wbr/>Lambda <wbr/>Runtime <wbr/>Container</span></a><a href="#configuration"><span>Configuration</span></a><a href="#swagger-ui"><span>Swagger <wbr/>UI</span></a><a href="#packaging-for-release"><span>Packaging for <wbr/>Release</span></a></div></details></div>
 <div class="site-menu">
-<nav class="tsd-navigation"><a href="modules.html">ts-lambda-api-local - v2.6.0</a>
+<nav class="tsd-navigation"><a href="modules.html">ts-lambda-api-local - v3.0.0</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
 <li>Loading...</li></ul></nav></div></div></div><footer>
 <p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
