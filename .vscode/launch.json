@@ -6,18 +6,21 @@
             "request": "launch",
             "name": "Run Tests",
             "preLaunchTask": "npm: build-all",
-            "program": "${workspaceFolder}/node_modules/.bin/alsatian",
+            "program": "${workspaceFolder}/node_modules/.bin/jest",
             "cwd": "${workspaceFolder}",
             "outputCapture": "std",
             "console": "integratedTerminal",
             "args": [
-                "-t",
-                "60000",
-                "-T",
-                "./tests/js/**/*Tests.js"
+                "--verbose"
             ],
+            "env": {
+                // ts-lambda-api's ControllerLoader loads controllers with dynamic
+                // import(), which requires this flag inside jest's VM context. It
+                // must be set before jest starts (see scripts/runTests.sh).
+                "NODE_OPTIONS": "--experimental-vm-modules"
+            },
             // the below settings are required, otherwise debugging is flaky
-            "protocol": "inspector",
+            // "protocol": "inspector",
             "sourceMaps": true,
             "outFiles": [
                 "dist/**/*.js",

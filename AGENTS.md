@@ -38,16 +38,23 @@ module's own breaking changes.
   polling, and invocation forwarding.
 - **`src/ts-lambda-api-local.ts`** — package entry point (re-exports
   `ApiConsoleApp` and the container class).
-- **`tests/`** — alsatian acceptance tests (TypeScript, compiled to
-  `tests/js/`). `ConsoleAcceptanceTests` run the app in-process;
-  `ContainerAcceptanceTests` run it inside the real AWS Lambda runtime
-  container via the `tests/js/test-components/TestLambda.handler` fixture.
-  They boot the real Express app on `localhost:8080` and drive it over HTTP
-  with `typed-rest-client` — this is the runtime verification for the package
-  (there is no Lambda smoke test; the package never runs on Lambda itself).
-- **`scripts/runTests.sh`** — TAP test runner (nyc + alsatian).
+- **`tests/`** — jest acceptance tests (TypeScript, compiled to `tests/js/`
+  by `scripts/globalSetup.cjs` before the run). `ConsoleAcceptanceTests` run
+  the app in-process; `ContainerAcceptanceTests` run it inside the real AWS
+  Lambda runtime container via the `tests/js/test-components/TestLambda.handler`
+  fixture. They boot the real Express app on `localhost:8080` and drive it over
+  HTTP with `typed-rest-client` — this is the runtime verification for the
+  package (there is no Lambda smoke test; the package never runs on Lambda
+  itself). The suites bind ports and start containers, so `jest.config.js`
+  sets `maxWorkers: 1` — never remove it.
+- **`scripts/runTests.sh`** — jest runner (coverage + JUnit XML report). Sets
+  `NODE_OPTIONS="--experimental-vm-modules"`, which ts-lambda-api's dynamic
+  controller `import()` requires inside jest's VM context; it must be set
+  before jest starts because jest forks its test workers before globalSetup
+  runs and NODE_OPTIONS is only read at process startup.
 - **`.github/workflows/build.yml`** — CI: lint + tsc + tests + audit gate on
-  pull requests and pushes to master.
+  pull requests and pushes to master, plus a `dorny/test-reporter` check run
+  from the JUnit XML.
 
 ## Build & test
 
@@ -66,11 +73,13 @@ container acceptance tests, which run the real AWS Lambda runtime container).
 - Build (lint + tsc + typedoc): `corepack yarn build`
 - Compile tests: `corepack yarn build-tests`
 - Tests: they import from `dist/`, so build first. Then run
-  `PATH="$PWD/node_modules/.bin:$PATH" bash scripts/runTests.sh` —
-  `node_modules/.bin` MUST be on PATH or nyc/alsatian are not found and the TAP
-  file comes out empty. Check pass/fail counts in `.test_results/results.tap`
-  (`grep -c '^ok '` / `grep -c '^not ok'`). Coverage thresholds are enforced by
-  the `nyc` config in package.json.
+  `PATH="$PWD/node_modules/.bin:$PATH" bash scripts/runTests.sh`
+  (`node_modules/.bin` on PATH keeps `npx jest` resolution local). The script
+  sets `NODE_OPTIONS="--experimental-vm-modules"` itself — a bare `npx jest`
+  without it fails every test with
+  `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING_FLAG`. Check the pass/fail counts in
+  jest's output and the JUnit report `.test_results/results.xml`. Coverage
+  thresholds (70% global) are enforced by `jest.config.js`.
 - Audit gate: `corepack yarn improved-audit`
   (`improved-yarn-audit --fail-on-missing-exclusions`). Exclusions live in
   `.iyarc`, one GHSA ID per line, each with a justification.
@@ -137,4 +146,4 @@ use the **`validate-release` skill** at
 - `.iyarc` holds audit exclusions with justifications and review dates; CI fails
   on stale exclusions (`--fail-on-missing-exclusions`).
 - Generated artifacts: `docs/` (typedoc output) is committed; `dist/`,
-  `tests/js`, `coverage/`, `.nyc_output/`, `.test_results/` are gitignored.
+  `tests/js`, `coverage/`, `.test_results/` are gitignored.
