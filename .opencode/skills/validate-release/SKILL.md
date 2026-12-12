@@ -20,9 +20,10 @@ recent tags (`git tag --sort=-creatordate | head -10`) and ask.
   `COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack yarn <cmd>`
 - Use the Node version the tag pins in `.nvmrc` (`nvm use`); confirm `node -v`
   matches before testing.
-- Prerequisites: network access (npm registry + yarn audit), Unix shell. (No
-  Docker needed — unlike the parent `ts-lambda-api` repo, this package has no
-  Lambda runtime smoke test; the acceptance tests boot the express app itself.)
+- Prerequisites: network access (npm registry + yarn audit), Unix shell, and
+  Docker — the `ContainerAcceptanceTests` run the real AWS Lambda runtime
+  container, which needs working Docker bridge networking (a missing `veth`
+  kernel module fails every container run with "operation not supported").
 
 ## Workflow
 
@@ -45,15 +46,19 @@ recent tags (`git tag --sort=-creatordate | head -10`) and ask.
    output:
    - Build: lint, tsc, typedoc docs regeneration, test compilation.
    - Audit gate: "Found 0 vulnerabilities" (exclusions reported as ignored).
-   - Acceptance tests: `.test_results/results.tap` — `grep -c '^ok '` and
-     `grep -c '^not ok'`; expect zero failures. These boot the real express app
-     on localhost:8080, so a green suite is this package's runtime verification.
+   - Acceptance tests: jest — expect zero failures in its output; the JUnit
+     report lands in `.test_results/results.xml`. These boot the real express
+     app on localhost:8080 (and the real Lambda runtime container), so a green
+     suite is this package's runtime verification. A Docker failure here
+     (e.g. "operation not supported" creating veth interfaces) is
+     environmental — say so explicitly in the report rather than calling the
+     suite broken.
    On failure: report the first failing stage with a log excerpt. Do not
    attempt fixes without the user.
 
 5. **Drift check** — the build must leave ZERO git changes:
    - `git status --porcelain` must be empty. Build artifacts (`dist/`,
-     `tests/js/`, `coverage/`, `.nyc_output/`, `.test_results/`) are gitignored
+     `tests/js/`, `coverage/`, `.test_results/`) are gitignored
      and must NOT appear.
    - `git diff --stat` must be empty. In particular:
      - `docs/` — typedoc output is committed; it must regenerate
@@ -77,8 +82,10 @@ recent tags (`git tag --sort=-creatordate | head -10`) and ask.
 - The acceptance tests bind port 8080 — make sure nothing else is listening on
   it, or the suite fails for environmental reasons.
 - Running `scripts/runTests.sh` directly requires
-  `PATH="$PWD/node_modules/.bin:$PATH"` or nyc/alsatian are not found and the
-  TAP file comes out empty. Via `yarn test` yarn adds it automatically.
+  `PATH="$PWD/node_modules/.bin:$PATH"` or jest is not found and the test run
+  fails. Via `yarn test` yarn adds it automatically. The script also sets the
+  required `NODE_OPTIONS="--experimental-vm-modules"` — always go through it
+  rather than running a bare `npx jest`.
 - Detached HEAD after checkout is expected; `git status -sb` shows
   `## HEAD (no branch)`.
 - `improved-yarn-audit` prints harmless "Unable to parse yarn audit output"
