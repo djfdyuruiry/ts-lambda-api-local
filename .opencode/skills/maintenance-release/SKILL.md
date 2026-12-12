@@ -95,13 +95,19 @@ without an explicit user decision.
    - `npx tsc --noEmit` (src type-check)
    - `npx tsc` (emits `dist/`) then `corepack yarn build-tests`
    - `PATH="$PWD/node_modules/.bin:$PATH" bash scripts/runTests.sh`
-     — node_modules/.bin MUST be on PATH; a bare `bash scripts/runTests.sh`
-     fails with an empty TAP file because `nyc`/`alsatian` are not found.
-     Expect exit 0 and check the pass/fail counts in
-     `.test_results/results.tap` (`grep -c '^ok '` / `grep -c '^not ok'`).
-     The acceptance tests boot the real express app on localhost:8080, so they
-     are this package's runtime verification — unlike the parent repo there is
-     no Lambda smoke test (the package never runs on Lambda).
+      — node_modules/.bin MUST be on PATH; a bare `bash scripts/runTests.sh` fails with
+      an empty test output because jest is not found. Expect exit 0 and check
+      the pass/fail counts in the Jest output or
+      `.test_results/results.xml` (JUnit XML). Coverage thresholds are enforced by
+      `jest.config.js`.
+      The script sets `NODE_OPTIONS="--experimental-vm-modules"` itself — a bare
+      `npx jest` without it fails every test with
+      `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING_FLAG`. The container acceptance
+      tests need working Docker bridge networking (a missing `veth` kernel
+      module fails every container run).
+      The acceptance tests boot the real express app on localhost:8080, so they
+      are this package's runtime verification — unlike the parent repo there is
+      no Lambda smoke test (the package never runs on Lambda).
 
 8. **Version bump + docs** — bump `version` in package.json to the new X.Y.Z,
    then `corepack yarn build` (lint + tsc + typedoc; regenerates `docs/` and
@@ -123,7 +129,7 @@ without an explicit user decision.
   output; it parses the rest fine. Judge by the exit code and the Found/ignored
   counts.
 - `tests/js` and `dist` are gitignored; test runs also create `coverage/`,
-  `.nyc_output/`, `.test_results/` (all gitignored).
+  `.test_results/` (all gitignored).
 - `yarn build` regenerates all of `docs/` — expect a large docs diff; that
   matches repo convention for upgrade commits (check `git show --stat` of a
   previous release).
